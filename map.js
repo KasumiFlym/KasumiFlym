@@ -47,6 +47,7 @@ function loadLeaflet() {
 }
 
 function teardownMap() {
+  if (window.teardownMapFun) teardownMapFun();
   if (__map) { __map.remove(); __map = null; __cluster = null; }
   $content.classList.remove("map-mode");
 }
@@ -71,6 +72,7 @@ async function showMap(q) {
           <div class="map-chips">
             ${MAP_EXAMPLES.map((t) => `<a class="chip" href="#/map/${encodeURIComponent(t)}">${esc(t)}</a>`).join("")}
           </div>
+          ${window.mapFunBarHtml ? mapFunBarHtml() : ""}
         </div>
         <div class="map-body">
           <aside class="map-results" id="map-results">
@@ -153,6 +155,7 @@ function buildMap() {
     exploreNearby(lat, lon);
   });
   setTimeout(() => __map && __map.invalidateSize(), 50);
+  if (window.initMapFun) initMapFun();
 }
 
 /* ---------- Concept search ---------- */

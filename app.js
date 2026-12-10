@@ -41,12 +41,14 @@ const subjectSlug = (s) => s.slug;
 const CATEGORIES = CATALOG.map((c) => ({
   name: c.name,
   slug: slugify(c.name),
-  subjects: c.subjects.map(([label, topics, page]) => ({
-    label,
-    page: page || label,
+  subjects: c.subjects.map(([raw, topics, page, note]) => ({
+    label: raw.replace(/~~/g, ""),                                         // plain text (search, titles)
+    html: esc(raw).replace(/~~(.+?)~~/g, "<s>$1</s>"),                     // with crossed-out words
+    note: note || "",
+    page: page || raw.replace(/~~/g, ""),
     topics: String(topics || "").split("|").map((t) => t.trim()).filter(Boolean),
     category: c.name,
-    slug: slugify(label),
+    slug: slugify(raw.replace(/~~/g, "")),
   })),
 }));
 const SUBJECTS = CATEGORIES.flatMap((c) => c.subjects);
@@ -67,7 +69,7 @@ $subjects.innerHTML = CATEGORIES.map((c) => `
   <details class="cat" data-cat="${c.slug}">
     <summary>${esc(c.name)} <span class="count">${c.subjects.length}</span></summary>
     <ul>${c.subjects.map((s) =>
-      `<li><a href="#/subject/${s.slug}" data-key="subject:${s.slug}" data-search="${esc((s.label + " " + c.name + " " + s.topics.join(" ")).toLowerCase())}">${esc(s.label)}</a></li>`).join("")}
+      `<li><a href="#/subject/${s.slug}" data-key="subject:${s.slug}" data-search="${esc((s.label + " " + c.name + " " + s.topics.join(" ")).toLowerCase())}">${s.html}</a></li>`).join("")}
     </ul>
   </details>`).join("");
 
@@ -463,13 +465,14 @@ async function showSubject(slug) {
   $content.innerHTML = `
     <header class="article-head">
       <p class="kicker"><a href="#/category/${slugify(s.category)}">${esc(s.category)}</a> › Subject</p>
-      <h1>${esc(s.label)}</h1>
+      <h1>${s.html}</h1>
       <div class="article-tools">
         <a href="#/wiki/${toSlug(s.page)}">Read the full article</a>
         <a href="#/papers/${encodeURIComponent(s.label)}">Research papers</a>
         <a href="#/search/${encodeURIComponent(s.label)}">Search everything</a>
       </div>
     </header>
+    ${s.note ? `<aside class="subject-note">${esc(s.note)}</aside>` : ""}
     <div class="subject-intro" id="subject-intro"><p class="loading">Loading introduction</p></div>
     ${topics.length ? `<h2 class="shelf-head">Topics on this shelf</h2><div class="topic-grid" id="topic-grid">
       ${topics.map((t) => `<a class="topic-card" href="#/wiki/${toSlug(t)}" data-title="${esc(t)}"><strong>${esc(t)}</strong><span></span></a>`).join("")}
@@ -500,7 +503,7 @@ function siblingsHtml(s) {
   const others = cat.subjects.filter((x) => x !== s);
   if (!others.length) return "";
   return `<h2 class="shelf-head">More in ${esc(cat.name)}</h2>
-    <div class="chips">${others.map((x) => `<a class="chip" href="#/subject/${x.slug}">${esc(x.label)}</a>`).join("")}</div>`;
+    <div class="chips">${others.map((x) => `<a class="chip" href="#/subject/${x.slug}">${x.html}</a>`).join("")}</div>`;
 }
 
 /* ---------- All subjects ---------- */
@@ -519,7 +522,7 @@ function showAllSubjects() {
       ${CATEGORIES.map((c) => `
         <section class="cat-block">
           <h2><a href="#/category/${c.slug}">${esc(c.name)}</a> <span class="count">${c.subjects.length}</span></h2>
-          <div class="chips">${c.subjects.map((s) => `<a class="chip" href="#/subject/${s.slug}">${esc(s.label)}</a>`).join("")}</div>
+          <div class="chips">${c.subjects.map((s) => `<a class="chip" href="#/subject/${s.slug}">${s.html}</a>`).join("")}</div>
         </section>`).join("")}
     </div>`;
   $content.scrollTop = 0;
@@ -544,7 +547,7 @@ function showCategory(slug) {
     <div class="topic-grid">
       ${c.subjects.map((s) => `
         <a class="topic-card" href="#/subject/${s.slug}">
-          <strong>${esc(s.label)}</strong>
+          <strong>${s.html}</strong>
           <span>${esc(trimText(s.topics.slice(0, 5).join(" · "), 120))}</span>
         </a>`).join("")}
     </div>`;
@@ -627,7 +630,7 @@ async function showSearch(q, offset = 0) {
         <h1 class="results-head">Results for “${esc(q)}”</h1>
         ${searchTabs(q, "search")}
         ${subjHits.length ? `<div class="subject-hits"><strong>Subjects</strong>
-          ${subjHits.map((s) => `<a class="chip" href="#/subject/${s.slug}">${esc(s.label)}</a>`).join("")}</div>` : ""}
+          ${subjHits.map((s) => `<a class="chip" href="#/subject/${s.slug}">${s.html}</a>`).join("")}</div>` : ""}
         <p class="results-meta">${(info.totalhits || 0).toLocaleString()} articles found.${sugg}</p>
         ${guides.length ? `<div class="guide-hits"><strong>★ From K.Flym's Guides</strong>
           ${guides.map((p) => `<a href="#/guide/${encodeURIComponent(guideSlug(p))}">${esc(p.title)}</a>`).join("")}</div>` : ""}

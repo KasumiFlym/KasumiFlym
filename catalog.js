@@ -8,6 +8,8 @@
    - Topics: Wikipedia article titles separated by  |  (a vertical bar)
    - Wikipedia intro page: OPTIONAL. Leave it off if the subject name
      is already a Wikipedia article title.
+   - Note: OPTIONAL fourth part, shown in a box on the subject's page.
+   Put ~~two tildes~~ around words to show them crossed out.
 
    If a title doesn't match a Wikipedia article exactly, the library
    searches for it automatically, so close-enough titles still work.
@@ -678,7 +680,8 @@ const CATALOG = [
 
 /* ======================= SKEPTICISM & MYSTERIES ======================= */
 { name: "Skepticism, Myths & Mysteries", subjects: [
-  ["Conspiracy theories", "Conspiracy theory | Moon landing conspiracy theories | Flat Earth | Chemtrail conspiracy theory | John F. Kennedy assassination conspiracy theories | 9/11 conspiracy theories | Area 51 | Reptilian conspiracy theory"],
+  ["~~Conspiracy~~ theories", "Conspiracy theory | Moon landing conspiracy theories | Flat Earth | Chemtrail conspiracy theory | John F. Kennedy assassination conspiracy theories | 9/11 conspiracy theories | Area 51 | Reptilian conspiracy theory", "Conspiracy theory",
+    "In the interest of not offending people who believe in these “theories”, we will title them: extremely unlikely, unprovable theories."],
   ["The moon landing (was it real?)", "Apollo 11 | Moon landing conspiracy theories | Lunar Laser Ranging experiment | Apollo Lunar Surface Experiments Package | Moon rock | Lunar Reconnaissance Orbiter", "Moon landing conspiracy theories"],
   ["Scientific skepticism", "Scientific skepticism | Carl Sagan | The Demon-Haunted World | Baloney detection kit | James Randi | Extraordinary claims require extraordinary evidence"],
   ["Pseudoscience", "Pseudoscience | Astrology | Homeopathy | Numerology | Phrenology | Graphology | Crystal healing"],
